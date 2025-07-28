@@ -2,9 +2,12 @@ const express = require("express");
 const app = express();
 const session = require("express-session");
 const usermodel = require("./models/user.model");
+const donormodel = require("./models/donor.model");
 const path = require("path");
 const bcrypt = require("bcrypt");
+const upload = require("./multer");
 const flash = require("connect-flash");
+const axios = require("axios");
 const jwt = require("jsonwebtoken");
 const cookieParser = require("cookie-parser");
 app.set("view engine", "ejs");
@@ -169,11 +172,128 @@ app.post("/Login", async (req, res) => {
 app.get("/Profile", CheckUser, (req, res) => {
   try {
     const user = req.user;
-  
     res.render("Profile", { user });
   } catch (error) {
     req.flash("error", "Something went wrong");
     res.redirect("/");
+  }
+});
+
+app.get("/Order", async (req, res) => {
+  let user = null;
+  const token = req.cookies.token;
+  if (token) {
+    try {
+      user = jwt.verify(token, "gupt");
+    } catch (error) {
+      console.log("Invalid token: ", error.message);
+    }
+  }
+
+  try {
+    const donations = await donormodel
+      .find({})
+      .populate("donorId", "name email");
+    res.render("Order", {
+      error: req.flash("error"),
+      success: req.flash("success"),
+      donations,
+      user,
+    });
+  } catch (error) {
+    console.log("Error fetching donations:", error.message);
+    req.flash("error", "Failed to load donations");
+    res.redirect("/Order");
+  }
+});
+
+app.get("/Donate", (req, res) => {
+  let user = null;
+  const token = req.cookies.token;
+  if (token) {
+    try {
+      user = jwt.verify(token, "gupt");
+    } catch (error) {
+      console.log("Invalid token: ", error.message);
+    }
+  }
+  res.render("Donate", {
+    error: req.flash("error"),
+    success: req.flash("success"),
+    user,
+  });
+});
+
+app.post("/Donate", upload.array("images", 5), async (req, res) => {
+  let user = null;
+  const token = req.cookies.token;
+  if (token) {
+    try {
+      user = jwt.verify(token, "gupt");
+    } catch (error) {
+      console.log("Invalid token:", error.message);
+    }
+  }
+  const { itemname, quantity, expiryDate, expiryTime, price, address } =
+    req.body;
+  const images = req.files
+    ? req.files.map((file) => `uploads/${file.filename}`)
+    : [];
+
+  if (!quantity || !address || !expiryDate || !expiryTime || !price) {
+    req.flash("error", "Please fill in all required fields");
+    return res.redirect("/Donate");
+  }
+
+  const expiry = new Date(`${expiryDate}T${expiryTime}`);
+  if (isNaN(expiry) || expiry <= new Date()) {
+    req.flash("error", "Expiry date and time must be in the future");
+    return res.redirect("/Donate");
+  }
+  let coordinates = null;
+  try {
+    const response = await axios.get(
+      "https://api.opencagedata.com/geocode/v1/json",
+      {
+        params: {
+          q: address,
+          key: "b35a11a0a0274a0ab1ba383badec6e15",
+          limit: 1,
+        },
+      }
+    );
+    if (response.data.results.length > 0) {
+      const { lat, lng } = response.data.results[0].geometry;
+      coordinates = [lng, lat];
+    } else {
+      req.flash("error", "Invalid address");
+      return res.redirect("/Donate");
+    }
+  } catch (error) {
+    console.log("Geocoding error:", error.message);
+    req.flash("error", "Failed to geocode address");
+    return res.redirect("/Donate");
+  }
+  try {
+    const donate = await donormodel.create({
+      location: address,
+      coordinates,
+      foodDetails: {
+        itemname,
+        quantity,
+        images,
+        expirydate: expiry,
+        price,
+      },
+      donorId: user ? user.id : null,
+      createdAt: new Date(),
+    });
+    req.flash("success", "Donation submitted successfully!");
+    return res.redirect("/Donate");
+  } catch (error) {
+    console.log(error);
+    req.flash("error", "Failed to submit donation");
+    return res.redirect("/Donate");
   }
 });
 

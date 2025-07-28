@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FoodSaver - Available Donations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="stylesheets/order.css" />
+  </head>
+  <body
+    class="bg-gradient-to-br from-green-50 to-white font-sans text-gray-800"
+  >
+    <!-- Navbar -->
+    <nav class="bg-green-600 text-white p-4 shadow-lg sticky top-0 z-10">
+      <div class="container mx-auto flex justify-between items-center">
+        <h1 class="text-3xl font-extrabold tracking-wide">FoodSaver</h1>
+        <div class="flex items-center space-x-6">
+          <span class="text-lg font-medium">Welcome, <%= user.name %></span>
+          <a
+            href="/Donate"
+            class="px-6 py-2 bg-white text-green-600 rounded-full font-semibold hover:bg-green-100 transition duration-300"
+            >Donate Food</a
+          >
+          <% if (user.name !== 'Guest') { %>
+          <a
+            href="/"
+            class="px-6 py-2 bg-red-500 text-white rounded-full font-semibold hover:bg-red-600 transition duration-300"
+            >Home</a
+          >
+          <% } else { %>
+          <a
+            href="/login"
+            class="px-6 py-2 bg-blue-500 text-white rounded-full font-semibold hover:bg-blue-600 transition duration-300"
+            >Login</a
+          >
+          <% } %>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto py-12 px-4">
+      <h2 class="text-4xl font-extrabold text-center text-gray-900 mb-10">
+        Available Food Donations
+      </h2>
+
+      <% if (error && error.length > 0) { %>
+      <div
+        class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-lg max-w-2xl mx-auto"
+      >
+        <p class="text-center font-medium"><%= error %></p>
+      </div>
+      <% } %> <% if (success && success.length > 0) { %>
+      <div
+        class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg max-w-2xl mx-auto"
+      >
+        <p class="text-center font-medium"><%= success %></p>
+      </div>
+      <% } %>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <% if (donations.length > 0) { %> <% donations.forEach(donation => { %>
+        <div
+          class="bg-white rounded-xl shadow-md p-6 card-hover transition-all duration-300 fade-in border border-gray-100 hover:border-green-200"
+        >
+          <% if (donation.foodDetails.images &&
+          donation.foodDetails.images.length > 0) { %>
+          <img
+            src="/<%= donation.foodDetails.images[0] %>"
+            alt="Food Image"
+            class="w-full h-56 object-cover rounded-lg mb-4 transition-opacity duration-300 hover:opacity-90"
+            onerror="this.src='/images/default-food.jpg'"
+          />
+          <% } else { %>
+          <div
+            class="w-full h-56 bg-gray-200 rounded-lg mb-4 flex items-center justify-center"
+          >
+            <span class="text-gray-500 font-medium">No Image</span>
+          </div>
+          <% } %>
+
+          <h3 class="text-xl font-semibold text-gray-900 mb-3">
+            Food Donation
+          </h3>
+          <div class="space-y-2 text-gray-700">
+            <p>
+              <strong class="text-green-600">Name:</strong> <%=
+              donation.foodDetails.itemname %>
+            </p>
+            <p>
+              <strong class="text-green-600">Quantity:</strong> <%=
+              donation.foodDetails.quantity %>
+            </p>
+            <p>
+              <strong class="text-green-600">Price:</strong> ₹<%=
+              donation.foodDetails.price %>
+            </p>
+            <p>
+              <strong class="text-green-600">Expiry:</strong> <%= new
+              Date(donation.foodDetails.expirydate).toLocaleString() %>
+            </p>
+            <p>
+              <strong class="text-green-600">Location:</strong> <%=
+              donation.location %>
+            </p>
+            <p>
+              <strong class="text-green-600">Donor:</strong> <%=
+              donation.donorId ? donation.donorId.name || 'Unknown' : 'Guest' %>
+            </p>
+            <p>
+              <strong class="text-green-600">Posted:</strong> <%= new
+              Date(donation.createdAt).toLocaleString() %>
+            </p>
+          </div>
+          <a
+            class="mt-5 w-full inline-block bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 px-6 rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl hover:from-green-600 hover:to-emerald-700 transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-green-300 active:scale-95"
+          >
+            Add to Cart
+          </a>
+        </div>
+        <% }) %> <% } else { %>
+        <p class="text-center text-gray-600 font-medium col-span-full">
+          No donations available at the moment.
+        </p>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-6 mt-12">
+      <div class="container mx-auto text-center">
+        <p class="text-lg font-medium">
+          &copy; 2025 FoodSaver. All rights reserved.
+        </p>
+        <div class="mt-2 space-x-4">
+          <a href="#" class="text-green-400 hover:text-green-300">Privacy</a>
+          <a href="#" class="text-green-400 hover:text-green-300">Terms</a>
+          <a href="#" class="text-green-400 hover:text-green-300">Contact</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

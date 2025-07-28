@@ -1,0 +1,31 @@
+.gradient-btn {
+  background: linear-gradient(90deg, #10b981, #059669);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.gradient-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+.card-hover {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+.category-btn {
+  transition: all 0.2s ease;
+}
+.category-btn:hover,
+.category-btn.active {
+  background: linear-gradient(90deg, #10b981, #059669);
+  color: white;
+}
+.home-btn {
+  background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.home-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
