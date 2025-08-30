@@ -10,11 +10,16 @@ const DonorSchema = new mongoose.Schema({
     index: "2dsphere",
   },
   foodDetails: {
-    itemname:{
+    itemname: {
       type: String,
-      required: true
+      required: true,
     },
     quantity: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
+    info: {
       type: String,
       required: true,
     },

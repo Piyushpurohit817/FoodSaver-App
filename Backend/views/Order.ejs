@@ -3,139 +3,197 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FoodSaver - Available Donations</title>
+    <title>FoodSaver</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="stylesheets/order.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
   </head>
   <body
-    class="bg-gradient-to-br from-green-50 to-white font-sans text-gray-800"
+    class="bg-gradient-to-br from-green-50 via-yellow-50 to-red-50 min-h-screen flex flex-col font-sans"
   >
-    <!-- Navbar -->
-    <nav class="bg-green-600 text-white p-4 shadow-lg sticky top-0 z-10">
-      <div class="container mx-auto flex justify-between items-center">
-        <h1 class="text-3xl font-extrabold tracking-wide">FoodSaver</h1>
+    <header
+      class="bg-gradient-to-r from-green-600 to-yellow-500 text-white py-6 shadow-lg"
+    >
+      <div class="container mx-auto px-6 flex justify-between items-center">
+        <a href="/" class="text-4xl font-bold tracking-wide">FoodSaver</a>
         <div class="flex items-center space-x-6">
-          <span class="text-lg font-medium">Welcome, <%= user.name %></span>
+          <% if (user) { %>
+          <span
+            class="text-xl font-semibold bg-white/80 px-4 py-2 rounded-full shadow-md"
+            >Welcome, <%= user.name %></span
+          >
           <a
             href="/Donate"
-            class="px-6 py-2 bg-white text-green-600 rounded-full font-semibold hover:bg-green-100 transition duration-300"
+            class="px-6 py-3 bg-white text-green-600 rounded-full font-medium hover:bg-green-100 hover:text-green-700 transition duration-300"
             >Donate Food</a
           >
-          <% if (user.name !== 'Guest') { %>
           <a
-            href="/"
-            class="px-6 py-2 bg-red-500 text-white rounded-full font-semibold hover:bg-red-600 transition duration-300"
-            >Home</a
+            href="/auth/Logout"
+            class="px-6 py-3 bg-white text-green-600 rounded-full font-medium hover:bg-green-100 hover:text-green-700 transition duration-300"
+            >Logout</a
           >
           <% } else { %>
           <a
-            href="/login"
-            class="px-6 py-2 bg-blue-500 text-white rounded-full font-semibold hover:bg-blue-600 transition duration-300"
+            href="/"
+            class="px-6 py-3 bg-white text-green-600 rounded-full font-medium hover:bg-green-100 hover:text-green-700 transition duration-300"
+            >Home</a
+          >
+          <a
+            href="/auth/Login"
+            class="px-6 py-3 bg-white text-green-600 rounded-full font-medium hover:bg-green-100 hover:text-green-700 transition duration-300"
             >Login</a
           >
           <% } %>
         </div>
       </div>
-    </nav>
+    </header>
 
-    <!-- Main Content -->
-    <div class="container mx-auto py-12 px-4">
-      <h2 class="text-4xl font-extrabold text-center text-gray-900 mb-10">
+    <main class="container mx-auto px-6 py-12 flex-grow">
+      <h2 class="text-4xl font-bold text-green-800 mb-10 text-center">
         Available Food Donations
       </h2>
 
       <% if (error && error.length > 0) { %>
       <div
-        class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-lg max-w-2xl mx-auto"
+        class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-lg max-w-2xl mx-auto relative"
       >
         <p class="text-center font-medium"><%= error %></p>
+        <button
+          type="button"
+          class="absolute top-2 right-2 text-red-500 hover:text-red-700 focus:outline-none"
+          onclick="this.parentElement.remove()"
+        >
+          <span class="text-xl leading-none">&times;</span>
+        </button>
       </div>
       <% } %> <% if (success && success.length > 0) { %>
       <div
-        class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg max-w-2xl mx-auto"
+        class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg max-w-2xl mx-auto relative"
       >
         <p class="text-center font-medium"><%= success %></p>
+        <button
+          type="button"
+          class="absolute top-2 right-2 text-green-500 hover:text-green-700 focus:outline-none"
+          onclick="this.parentElement.remove()"
+        >
+          <span class="text-xl leading-none">&times;</span>
+        </button>
       </div>
-      <% } %>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        <% if (donations.length > 0) { %> <% donations.forEach(donation => { %>
+      <% } %> <% if (!user) { %>
+      <div
+        class="bg-yellow-100 border-l-4 border-yellow-600 text-yellow-800 p-4 mb-6 rounded-lg shadow-md"
+      >
+        <p class="text-lg font-medium">
+          Want to donate or claim food?
+          <a
+            href="/auth/Register"
+            class="underline text-green-600 font-semibold"
+            >Sign up</a
+          >
+          or
+          <a href="/auth/Login" class="underline text-green-600 font-semibold"
+            >login</a
+          >
+          to get started!
+        </p>
+      </div>
+      <% } %> <% if (donations && donations.length > 0) { %>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <% donations.forEach(donation => { %>
         <div
-          class="bg-white rounded-xl shadow-md p-6 card-hover transition-all duration-300 fade-in border border-gray-100 hover:border-green-200"
+          class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition duration-300"
         >
           <% if (donation.foodDetails.images &&
           donation.foodDetails.images.length > 0) { %>
-          <img
-            src="/<%= donation.foodDetails.images[0] %>"
-            alt="Food Image"
-            class="w-full h-56 object-cover rounded-lg mb-4 transition-opacity duration-300 hover:opacity-90"
-            onerror="this.src='/images/default-food.jpg'"
-          />
+          <div class="relative">
+            <img
+              src="<%= donation.foodDetails.images[0] || '/images/default-food.jpg' %>"
+              alt="Food Image"
+              class="w-full h-48 object-cover"
+              onerror="this.src='/images/default-food.jpg'"
+            />
+          </div>
           <% } else { %>
-          <div
-            class="w-full h-56 bg-gray-200 rounded-lg mb-4 flex items-center justify-center"
-          >
-            <span class="text-gray-500 font-medium">No Image</span>
+          <div class="relative">
+            <img
+              src="/images/default-food.jpg"
+              alt="No Image"
+              class="w-full h-48 object-cover"
+            />
           </div>
           <% } %>
 
-          <h3 class="text-xl font-semibold text-gray-900 mb-3">
-            Food Donation
-          </h3>
-          <div class="space-y-2 text-gray-700">
-            <p>
-              <strong class="text-green-600">Name:</strong> <%=
-              donation.foodDetails.itemname %>
+          <div class="p-4">
+            <p class="text-gray-700">
+              Name: <%= donation.foodDetails.itemname || 'Not specified' %>
             </p>
-            <p>
-              <strong class="text-green-600">Quantity:</strong> <%=
-              donation.foodDetails.quantity %>
+            <p class="text-gray-700">
+              Quantity: <%= donation.foodDetails.quantity %>
             </p>
-            <p>
-              <strong class="text-green-600">Price:</strong> ₹<%=
-              donation.foodDetails.price %>
+            <p class="text-gray-700">
+              Price: ₹<%= donation.foodDetails.price %>
             </p>
-            <p>
-              <strong class="text-green-600">Expiry:</strong> <%= new
+            <p class="text-gray-700">
+              Expiry: <%= new
               Date(donation.foodDetails.expirydate).toLocaleString() %>
             </p>
-            <p>
-              <strong class="text-green-600">Location:</strong> <%=
-              donation.location %>
+            <p class="text-gray-700">Location: <%= donation.location %></p>
+            <p class="text-gray-700">
+              Donor: <%= donation.donorId && donation.donorId.name ?
+              donation.donorId.name : (user && donation.donorId &&
+              donation.donorId.toString() === user.id ? user.name : 'Anonymous')
+              %>
             </p>
-            <p>
-              <strong class="text-green-600">Donor:</strong> <%=
-              donation.donorId ? donation.donorId.name || 'Unknown' : 'Guest' %>
+            <p class="text-gray-700">
+              Posted: <%= new Date(donation.createdAt).toLocaleString() %>
             </p>
-            <p>
-              <strong class="text-green-600">Posted:</strong> <%= new
-              Date(donation.createdAt).toLocaleString() %>
-            </p>
-          </div>
-          <a
-            class="mt-5 w-full inline-block bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 px-6 rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl hover:from-green-600 hover:to-emerald-700 transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-green-300 active:scale-95"
-          >
-            Add to Cart
-          </a>
-        </div>
-        <% }) %> <% } else { %>
-        <p class="text-center text-gray-600 font-medium col-span-full">
-          No donations available at the moment.
-        </p>
-        <% } %>
-      </div>
-    </div>
 
-    <!-- Footer -->
-    <footer class="bg-gray-900 text-white py-6 mt-12">
-      <div class="container mx-auto text-center">
-        <p class="text-lg font-medium">
-          &copy; 2025 FoodSaver. All rights reserved.
+            <% if (user) { %>
+            <form action="/cart/add-to-cart/<%= donation._id %>" method="post">
+              <button
+                type="submit"
+                class="mt-4 w-full inline-block bg-gradient-to-r from-green-600 to-yellow-500 text-white px-6 py-3 rounded-lg font-semibold text-lg shadow-md hover:shadow-xl hover:from-green-700 hover:to-yellow-600 transition duration-300"
+              >
+                <i class="fas fa-cart-plus mr-2"></i> Add to Cart
+              </button>
+            </form>
+            <% } else { %>
+            <a
+              href="/auth/Login"
+              class="mt-4 w-full inline-block bg-gray-400 text-white px-6 py-3 rounded-lg font-semibold text-lg shadow-md hover:shadow-xl hover:bg-gray-500 transition duration-300"
+              onclick="alert('Please login to add to cart!')"
+            >
+              <i class="fas fa-cart-plus mr-2"></i> Add to Cart (Login Required)
+            </a>
+            <% } %>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+      <% } else { %>
+      <p class="text-center text-gray-700 text-xl">
+        No donations available at the moment.
+      </p>
+      <% } %>
+    </main>
+
+    <footer
+      class="bg-gradient-to-r from-green-600 to-yellow-500 text-white py-6"
+    >
+      <div class="container mx-auto px-6 text-center">
+        <p class="text-xl font-semibold">
+          © 2025 FoodSaver. All rights reserved.
         </p>
-        <div class="mt-2 space-x-4">
-          <a href="#" class="text-green-400 hover:text-green-300">Privacy</a>
-          <a href="#" class="text-green-400 hover:text-green-300">Terms</a>
-          <a href="#" class="text-green-400 hover:text-green-300">Contact</a>
+        <div class="mt-2 flex justify-center space-x-4">
+          <a href="#" class="text-yellow-200 hover:text-white text-lg"
+            >Privacy</a
+          >
+          <a href="#" class="text-yellow-200 hover:text-white text-lg">Terms</a>
+          <a href="#" class="text-yellow-200 hover:text-white text-lg"
+            >Contact</a
+          >
         </div>
       </div>
     </footer>

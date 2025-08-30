@@ -3,93 +3,186 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FoodSaver - User Profile</title>
+    <title>FoodSaver - Profile</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="stylesheets/profile.css">
   </head>
-  <body
-    class="bg-gradient-to-b from-gray-50 to-gray-100 font-sans text-gray-800 min-h-screen flex items-center justify-center"
-  >
-    <div class="container max-w-6xl mx-auto p-6">
-      <!-- Profile Header -->
-      <div
-        class="bg-white rounded-2xl shadow-lg p-8 mb-8 flex flex-col md:flex-row items-center gap-6"
+  <body class="bg-gray-50 font-sans">
+    <!-- Header -->
+    <header class="bg-green-600 text-white p-4 shadow-md">
+      <div class="container mx-auto flex justify-between items-center">
+        <a href="/" class="text-2xl font-bold tracking-tight">FoodSaver</a>
+        <nav class="flex items-center space-x-4">
+          <% if (user) { %>
+          <span class="text-sm font-medium">Welcome, <%= user.name %></span>
+          <a href="/Donate" class="hover:underline">Donate Food</a>
+          <a href="/Order" class="hover:underline">View Orders</a>
+          <a href="/auth/Logout" class="hover:underline">Logout</a>
+          <% } else { %>
+          <a href="/auth/Login" class="hover:underline">Login</a>
+          <% } %>
+        </nav>
+      </div>
+    </header>
+
+    <main
+      class="container mx-auto p-6 max-w-7xl flex flex-col lg:flex-row gap-8"
+    >
+      <!-- Sidebar -->
+      <aside
+        class="lg:w-1/4 bg-white p-6 rounded-lg shadow-md border border-gray-200"
       >
-        <div class="relative">
+        <div class="flex flex-col items-center">
+          <% if (user.profilePic) { %>
           <img
-            src="https://www.shutterstock.com/image-vector/user-circle-isolated-icon-round-600nw-2459622791.jpg"
-            alt="Profile Picture"
-            class="w-24 h-24 rounded-full object-cover ring-4 ring-green-100"
+            src="/<%= user.profilePic %>"
+            alt="Profile picture of <%= user.name %>"
+            class="w-24 h-24 rounded-full object-cover mb-4"
           />
+          <% } else { %>
           <div
-            class="absolute -bottom-1 -right-1 bg-green-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center"
+            class="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center mb-4"
           >
-            ✓
+            <span class="text-gray-500 text-xl font-medium"
+              ><%= user.name.charAt(0).toUpperCase() %></span
+            >
           </div>
-        </div>
-        <div class="text-center md:text-left">
-          <h1 class="text-3xl font-extrabold text-gray-900">
-            <%= user.name %>
-          </h1>
-          <p class="text-gray-500 text-sm mt-1"><%= user.email %></p>
+          <% } %>
+          <h2 class="text-xl font-semibold text-gray-800">
+            <%= user.userType === 'business' ? (user.businessName || user.name)
+            : user.name %>
+          </h2>
+          <p class="text-sm text-gray-600 capitalize"><%= user.userType %></p>
+          <p class="text-sm text-gray-600 mt-1"><%= user.email %></p>
           <a
-            href="#"
-            class="mt-4 inline-block gradient-btn text-white px-5 py-2.5 rounded-lg font-medium text-sm tracking-wide"
+            href="/edit-profile"
+            class="mt-4 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition-colors duration-200"
+            aria-label="Edit profile"
           >
             Edit Profile
           </a>
         </div>
-      </div>
+      </aside>
 
       <!-- Dashboard -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-        <div class="bg-white p-6 rounded-2xl shadow-md text-center card-hover">
-          <h3 class="text-lg font-semibold text-gray-700 mb-2">
-            Saved Food Items
-          </h3>
-          <p class="text-3xl font-bold text-green-600">1,500</p>
-        </div>
-        <div class="bg-white p-6 rounded-2xl shadow-md text-center card-hover">
-          <h3 class="text-lg font-semibold text-gray-700 mb-2">Total Orders</h3>
-          <p class="text-3xl font-bold text-green-600">30</p>
-        </div>
-        <div class="bg-white p-6 rounded-2xl shadow-md text-center card-hover">
-          <h3 class="text-lg font-semibold text-gray-700 mb-2">
-            Active Deliveries
-          </h3>
-          <p class="text-3xl font-bold text-green-600">12</p>
-        </div>
-      </div>
-
-      <!-- Order History -->
-      <div class="bg-white p-6 rounded-2xl shadow-lg">
-        <h2 class="text-2xl font-bold text-gray-900 mb-4">Recent Orders</h2>
-        <div class="divide-y divide-gray-100">
-          <div
-            class="flex justify-between items-center py-4 hover:bg-gray-50 transition"
+      <div class="flex-1">
+        <!-- Flash Messages -->
+        <% if (error && error.length > 0) { %>
+        <div
+          id="error-alert"
+          class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-lg max-w-2xl mx-auto relative transition-opacity duration-300"
+        >
+          <p class="text-center font-medium"><%= error %></p>
+          <button
+            type="button"
+            class="absolute top-2 right-2 text-red-500 hover:text-red-700 focus:outline-none"
+            onclick="document.getElementById('error-alert').remove()"
+            aria-label="Close error message"
           >
-            <span class="text-gray-700 font-medium">Dal Makhni</span>
-            <span class="text-gray-500 text-sm">25/07/2025</span>
+            <span class="text-xl leading-none">&times;</span>
+          </button>
+        </div>
+        <% } %> <% if (success && success.length > 0) { %>
+        <div
+          id="success-alert"
+          class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg max-w-2xl mx-auto relative transition-opacity duration-300"
+        >
+          <p class="text-center font-medium"><%= success %></p>
+          <button
+            type="button"
+            class="absolute top-2 right-2 text-green-500 hover:text-green-700 focus:outline-none"
+            onclick="document.getElementById('success-alert').remove()"
+            aria-label="Close success message"
+          >
+            <span class="text-xl leading-none">&times;</span>
+          </button>
+        </div>
+        <% } %>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+          <div
+            class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 border border-gray-200"
+          >
+            <h3 class="text-lg font-semibold text-gray-800">
+              Saved Food Items
+            </h3>
+            <p class="text-2xl font-bold text-green-700 mt-2">
+              <%= stats.savedFoodItems || 0 %>
+            </p>
           </div>
-          <!-- Add more dynamic orders here if needed -->
+          <div
+            class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 border border-gray-200"
+          >
+            <h3 class="text-lg font-semibold text-gray-800">Total Orders</h3>
+            <p class="text-2xl font-bold text-green-700 mt-2">
+              <%= stats.totalOrders || 0 %>
+            </p>
+          </div>
+          <div
+            class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 border border-gray-200"
+          >
+            <h3 class="text-lg font-semibold text-gray-800">
+              Active Deliveries
+            </h3>
+            <p class="text-2xl font-bold text-green-700 mt-2">
+              <%= stats.activeDeliveries || 0 %>
+            </p>
+          </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div
+          class="bg-white p-6 rounded-lg shadow-md border border-gray-200 mb-8"
+        >
+          <h3 class="text-xl font-semibold text-gray-800 mb-4">
+            Recent Orders
+          </h3>
+          <% if (recentOrders && recentOrders.length > 0) { %>
+          <div class="max-h-64 overflow-y-auto">
+            <% recentOrders.forEach(order => { %>
+            <div class="flex justify-between text-sm text-gray-600 mb-2">
+              <span><%= order.itemname || 'Unknown Item' %></span>
+              <span
+                ><%= order.date ? new Date(order.date).toLocaleDateString() :
+                'N/A' %></span
+              >
+            </div>
+            <% }) %>
+          </div>
+          <% } else { %>
+          <p class="text-gray-600">No recent orders.</p>
+          <% } %>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex space-x-4">
+          <a
+            href="/Order"
+            class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 transition-colors duration-200"
+            aria-label="Order now"
+          >
+            Order Now
+          </a>
+          <a
+            href="/favorites"
+            class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition-colors duration-200"
+            aria-label="View favorites"
+          >
+            View Favorites
+          </a>
         </div>
       </div>
+    </main>
 
-      <!-- Quick Actions -->
-      <div class="text-center mt-8">
-        <a
-          href="#"
-          class="gradient-btn text-white px-6 py-3 rounded-lg font-medium text-sm tracking-wide mr-4"
-        >
-          Order Now
-        </a>
-        <a
-          href="#"
-          class="gradient-btn text-white px-6 py-3 rounded-lg font-medium text-sm tracking-wide"
-        >
-          View Favorites
-        </a>
+    <footer class="bg-gray-800 text-white p-4 mt-8">
+      <div class="container mx-auto text-center">
+        <p>© 2025 FoodSaver. All rights reserved.</p>
+        <div class="mt-2 space-x-4">
+          <a href="#" class="hover:underline">Privacy</a>
+          <a href="#" class="hover:underline">Terms</a>
+          <a href="#" class="hover:underline">Contact</a>
+        </div>
       </div>
-    </div>
+    </footer>
   </body>
 </html>

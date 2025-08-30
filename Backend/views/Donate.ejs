@@ -3,208 +3,250 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FoodSaver - Donate Food</title>
+    <title>FoodSaver - Donate</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="stylesheets/donate.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
   </head>
   <body
-    class="bg-gradient-to-b from-gray-50 to-gray-100 font-sans text-gray-800 min-h-screen"
+    class="bg-gradient-to-br from-green-50 via-yellow-50 to-red-50 min-h-screen flex flex-col font-sans"
   >
-    <!-- Header -->
-    <header class="sticky top-0 bg-white shadow-md z-10">
-      <div
-        class="container max-w-6xl mx-auto p-4 flex flex-col sm:flex-row justify-between items-center gap-4"
-      >
-        <div class="flex items-center gap-4">
-          <h1 class="text-2xl font-extrabold text-gray-900">
-            FoodSaver - Donate
-          </h1>
-          <% if (typeof user !== 'undefined' && user) { %>
-          <span class="text-sm text-gray-500">Welcome, <%= user.name %></span>
-          <% } %>
-        </div>
-        <div class="flex items-center gap-4 w-full sm:w-auto">
-          <a
-            href="/"
-            class="home-btn text-white px-4 py-2 rounded-lg font-medium text-sm tracking-wide"
+    <header
+      class="bg-gradient-to-r from-green-600 to-yellow-500 text-white py-6 shadow-lg"
+    >
+      <div class="container mx-auto px-6 flex justify-between items-center">
+        <a href="/" class="text-4xl font-bold tracking-wide">FoodSaver</a>
+        <div class="flex items-center space-x-6">
+          <% if (user) { %>
+          <span
+            class="text-xl font-semibold bg-white/80 px-4 py-2 rounded-full shadow-md"
+            >Welcome, <%= user.name %></span
           >
-            Home
-          </a>
           <a
             href="/Order"
-            class="gradient-btn text-white px-4 py-2 rounded-lg font-medium text-sm tracking-wide"
+            class="px-6 py-3 bg-white text-green-600 rounded-full font-medium hover:bg-green-100 hover:text-green-700 transition duration-300"
+            >Order</a
           >
-            Order
-          </a>
+          <a
+            href="/auth/Logout"
+            class="px-6 py-3 bg-white text-green-600 rounded-full font-medium hover:bg-green-100 hover:text-green-700 transition duration-300"
+            >Logout</a
+          >
+          <% } else { %>
+          <a
+            href="/"
+            class="px-6 py-3 bg-white text-green-600 rounded-full font-medium hover:bg-green-100 hover:text-green-700 transition duration-300"
+            >Home</a
+          >
+          <a
+            href="/Order"
+            class="px-6 py-3 bg-white text-green-600 rounded-full font-medium hover:bg-green-100 hover:text-green-700 transition duration-300"
+            >Order</a
+          >
+          <a
+            href="/auth/Login"
+            class="px-6 py-3 bg-white text-green-600 rounded-full font-medium hover:bg-green-100 hover:text-green-700 transition duration-300"
+            >Login</a
+          >
+          <% } %>
         </div>
       </div>
     </header>
 
-    <!-- Donation Form -->
-    <div class="container max-w-4xl mx-auto p-6">
-      <div class="bg-white rounded-2xl shadow-lg p-8 mb-6">
-        <h2 class="text-2xl font-bold text-gray-900 mb-6">Donate Food</h2>
-        <form
-          action="/Donate"
-          method="post"
-          enctype="multipart/form-data"
-          class="space-y-6"
+    <main class="container mx-auto px-6 py-12 flex-grow">
+      <h2 class="text-4xl font-bold text-green-800 mb-10 text-center">
+        Donate Food
+      </h2>
+
+      <% if (error && error.length > 0) { %>
+      <div
+        class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-lg max-w-2xl mx-auto relative"
+      >
+        <p class="text-center font-medium"><%= error %></p>
+        <button
+          type="button"
+          class="absolute top-2 right-2 text-red-500 hover:text-red-700 focus:outline-none"
+          onclick="this.parentElement.remove()"
         >
+          <span class="text-xl leading-none">&times;</span>
+        </button>
+      </div>
+      <% } %> <% if (success && success.length > 0) { %>
+      <div
+        class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg max-w-2xl mx-auto relative"
+      >
+        <p class="text-center font-medium"><%= success %></p>
+        <button
+          type="button"
+          class="absolute top-2 right-2 text-green-500 hover:text-green-700 focus:outline-none"
+          onclick="this.parentElement.remove()"
+        >
+          <span class="text-xl leading-none">&times;</span>
+        </button>
+      </div>
+      <% } %> <% if (!user) { %>
+      <div
+        class="bg-white rounded-xl shadow-xl p-8 text-center transform hover:scale-105 transition duration-300"
+      >
+        <p class="text-red-600 font-semibold mb-6 text-2xl">
+          Please login to submit a donation!
+        </p>
+        <a
+          href="/auth/Login"
+          class="inline-block bg-gradient-to-r from-green-600 to-yellow-500 text-white px-8 py-3 rounded-lg font-semibold text-xl shadow-lg hover:shadow-xl hover:from-green-700 hover:to-yellow-600 transition duration-300"
+        >
+          <i class="fas fa-sign-in-alt mr-2"></i> Login to Donate
+        </a>
+      </div>
+      <% } else { %>
+      <form
+        action="/Donate"
+        method="POST"
+        enctype="multipart/form-data"
+        class="bg-white rounded-xl shadow-xl p-6 space-y-6"
+      >
         <div>
           <label
-          for="itemname"
-          class="block text-sm font-medium text-gray-700"
-          >Food Name</label
+            for="itemname"
+            class="block text-xl font-semibold text-green-800 mb-2"
+            >Food Name</label
           >
           <input
-          type="text"
-          name="itemname"
-          id="itemname"
-          required
-          class="form-input mt-1 w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
-          placeholder="Name of fooditem"
+            type="text"
+            id="itemname"
+            name="itemname"
+            class="w-full px-4 py-3 border-2 border-green-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+            required
           />
         </div>
-        <!-- Food Quantity -->
-          <div>
+
+        <div>
+          <label
+            for="quantity"
+            class="block text-xl font-semibold text-green-800 mb-2"
+            >Food Quantity (e.g., servings or kg)</label
+          >
+          <input
+            type="text"
+            id="quantity"
+            name="quantity"
+            class="w-full px-4 py-3 border-2 border-green-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+            required
+          />
+        </div>
+
+        <div>
+          <label class="block text-xl font-semibold text-green-800 mb-2"
+            >Food Image</label
+          >
+          <input
+            type="file"
+            name="images"
+            class="w-full px-4 py-3 border-2 border-green-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+            multiple
+          />
+          <p class="text-sm text-gray-600 mt-1">
+            Upload a clear image of the food (optional)
+          </p>
+        </div>
+
+        <div class="flex space-x-4">
+          <div class="w-1/2">
             <label
-              for="quantity"
-              class="block text-sm font-medium text-gray-700"
-              >Food Quantity (e.g., servings or kg)</label
+              for="expiryDate"
+              class="block text-xl font-semibold text-green-800 mb-2"
+              >Expiry Date</label
             >
             <input
-              type="text"
-              name="quantity"
-              id="quantity"
+              type="date"
+              id="expiryDate"
+              name="expiryDate"
+              class="w-full px-4 py-3 border-2 border-green-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
               required
-              class="form-input mt-1 w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
-              placeholder="e.g., 5 servings or 2 kg"
             />
           </div>
-
-          <!-- Image Upload -->
-          <div>
-            <label for="images" class="block text-sm font-medium text-gray-700"
-              >Food Image</label
+          <div class="w-1/2">
+            <label
+              for="expiryTime"
+              class="block text-xl font-semibold text-green-800 mb-2"
+              >Expiry Time</label
             >
             <input
-              type="file"
-              name="images"
-              id="images"
-              multiple
-              accept="image/*"
-              class="form-input mt-1 w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none"
-            />
-            <p class="text-sm text-gray-500 mt-1">
-              Upload a clear image of the food (optional)
-            </p>
-          </div>
-
-          <!-- Expiry Date and Time -->
-          <div class="flex flex-col sm:flex-row gap-4">
-            <div class="flex-1">
-              <label
-                for="expiryDate"
-                class="block text-sm font-medium text-gray-700"
-                >Expiry Date</label
-              >
-              <input
-                type="date"
-                name="expiryDate"
-                id="expiryDate"
-                required
-                class="form-input mt-1 w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
-              />
-            </div>
-            <div class="flex-1">
-              <label
-                for="expiryTime"
-                class="block text-sm font-medium text-gray-700"
-                >Expiry Time</label
-              >
-              <input
-                type="time"
-                name="expiryTime"
-                id="expiryTime"
-                required
-                class="form-input mt-1 w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
-              />
-            </div>
-          </div>
-
-          <!-- Price -->
-          <div>
-            <label for="price" class="block text-sm font-medium text-gray-700"
-              >Price (₹, optional)</label
-            >
-            <input
-              type="text"
-              name="price"
-              id="price"
-              min="0"
-              step="1"
-              class="form-input mt-1 w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
-              placeholder="e.g., 500"
-            />
-          </div>
-
-          <!-- Address -->
-          <div>
-            <label for="address" class="block text-sm font-medium text-gray-700"
-              >Pickup Address</label
-            >
-            <input
-              type="text"
-              name="address"
-              id="address"
+              type="time"
+              id="expiryTime"
+              name="expiryTime"
+              class="w-full px-4 py-3 border-2 border-green-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
               required
-              class="form-input mt-1 w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
-              placeholder="e.g., 123, Street Name, City, State, PIN"
             />
-            <p class="text-sm text-gray-500 mt-1">
-              Enter a valid address for pickup
-            </p>
           </div>
+        </div>
 
-          <!-- Submit Button -->
-          <div class="text-center">
-            <button
-              type="submit"
-              class="gradient-btn text-white px-6 py-3 rounded-lg font-medium text-sm tracking-wide"
-            >
-              Submit Donation
-            </button>
-          </div>
-        </form>
+        <div>
+          <label
+            for="price"
+            class="block text-xl font-semibold text-green-800 mb-2"
+            >Price (₹, optional)</label
+          >
+          <input
+            type="text"
+            id="price"
+            name="price"
+            class="w-full px-4 py-3 border-2 border-green-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+          />
+        </div>
 
-        <!-- Error/Success Messages -->
-        <% if (error) { %>
-        <p class="text-red-500 text-center mt-4"><%= error %></p>
-        <% } %> <% if (success) { %>
-        <p class="text-green-500 text-center mt-4"><%= success %></p>
-        <% } %>
-      </div>
-    </div>
+        <div>
+          <label
+            for="address"
+            class="block text-xl font-semibold text-green-800 mb-2"
+            >Pickup Address</label
+          >
+          <input
+            type="text"
+            id="address"
+            name="address"
+            class="w-full px-4 py-3 border-2 border-green-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+            required
+          />
+          <p class="text-sm text-gray-600 mt-1">
+            Enter a valid address for pickup
+          </p>
+        </div>
 
-    <!-- Footer -->
-    <footer class="bg-white mt-8 py-6">
-      <div
-        class="container max-w-6xl mx-auto text-center text-gray-500 text-sm"
-      >
-        &copy; 2025 FoodSaver. All rights reserved.
+        <div>
+          <label
+            for="address"
+            class="block text-xl font-semibold text-green-800 mb-2"
+            >Details</label
+          >
+          <textarea
+            id="info"
+            name="info"
+            class="w-full px-4 py-3 border-2 border-green-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+            required
+          ></textarea>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full bg-gradient-to-r from-green-600 to-yellow-500 text-white px-6 py-4 rounded-lg font-bold text-xl shadow-lg hover:shadow-xl hover:from-green-700 hover:to-yellow-600 transition duration-300"
+        >
+          <i class="fas fa-donate mr-2"></i> Submit Donation
+        </button>
+      </form>
+      <% } %>
+    </main>
+
+    <footer
+      class="bg-gradient-to-r from-green-600 to-yellow-500 text-white py-6"
+    >
+      <div class="container mx-auto px-6 text-center">
+        <p class="text-xl font-semibold">
+          © 2025 FoodSaver. All rights reserved.
+        </p>
       </div>
     </footer>
-
-    <!-- Client-side Script for Basic Validation -->
-    <script>
-      document.querySelector("form").addEventListener("submit", (e) => {
-        const quantity = document.querySelector("#quantity").value;
-        const address = document.querySelector("#address").value;
-        if (!quantity.trim() || !address.trim()) {
-          e.preventDefault();
-          alert("Please fill in all required fields (Quantity and Address).");
-        }
-      });
-    </script>
   </body>
 </html>
